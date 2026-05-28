@@ -1,0 +1,6 @@
+{
+  "name": "History Machine",
+  "description": "An early 2000s styled plaintext archiver using Wikipedia's APIs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

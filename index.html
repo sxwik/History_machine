@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="History Machine: A Wikipedia Archive Search Portal to discover key historical events for any given date."
+    />
+    <meta
+      name="keywords"
+      content="history, wikipedia, archive, events, time machine, encyclopedia"
+    />
+    <!-- Open Graph tags for social sharing -->
+    <meta
+      property="og:title"
+      content="History Machine - Wikipedia Archive Search"
+    />
+    <meta
+      property="og:description"
+      content="Discover key historical events, births, and deaths for any given date using the Wikipedia database."
+    />
+    <meta property="og:type" content="website" />
+    <!-- Twitter Card tags -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="History Machine" />
+    <meta
+      name="twitter:description"
+      content="Discover key historical events, births, and deaths for any given date."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏛️</text></svg>"
+    />
+    <title>History Machine - Wikipedia Archive Search</title>
+    <style>
+      /* Standard Wikimedia-style CSS */
+      body {
+        background-color: #f6f6f6;
+        color: #202122;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Lato,
+          Helvetica, Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+        padding: 0;
+      }
+
+      a {
+        text-decoration: none;
+        color: #0645ad;
+      }
+      a:visited {
+        color: #0b0080;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+
+      /* Top Navigation Bar */
+      .mw-header {
+        background-color: #ffffff;
+        border-bottom: 1px solid #a2a9b1;
+        padding: 12px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .mw-header-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        cursor: pointer;
+        text-decoration: none;
+      }
+
+      .mw-header-logo svg.globe {
+        width: 32px;
+        height: 32px;
+        opacity: 0.9;
+      }
+
+      .mw-header-title {
+        font-family: "Linux Libertine", "Georgia", "Times", serif;
+        font-size: 1.5em;
+        color: #000;
+      }
+
+      .mw-header-subtitle {
+        font-size: 0.85em;
+        color: #54595d;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-top: 2px;
+      }
+
+      .mw-header-links a {
+        color: #54595d;
+        font-size: 0.9em;
+        margin-left: 16px;
+        font-weight: bold;
+      }
+
+      /* Main Container */
+      .main-wrapper {
+        max-width: 1200px;
+        margin: 24px auto;
+        padding: 0 16px;
+        display: flex;
+        gap: 32px;
+      }
+
+      .sidebar {
+        width: 200px;
+        flex-shrink: 0;
+      }
+
+      .content-wrapper {
+        flex: 1;
+        min-width: 0;
+      }
+
+      /* Sidebar styling matching Wikipedia portals */
+      .portal {
+        margin-bottom: 24px;
+      }
+      .portal h3 {
+        font-size: 0.85em;
+        color: #54595d;
+        font-weight: normal;
+        margin: 0 0 8px 0;
+        padding: 0;
+        border-bottom: 1px solid #a2a9b1;
+        padding-bottom: 4px;
+        text-transform: uppercase;
+      }
+      .portal ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .portal ul li {
+        font-size: 0.85em;
+        padding: 4px 0;
+        line-height: 1.4;
+      }
+      .portal ul li a {
+        color: #0645ad;
+        cursor: pointer;
+      }
+      .portal ul li.empty-state {
+        color: #72777d;
+        font-style: italic;
+      }
+
+      /* Advanced Search Box Style (Like Wikipedia Special Pages) */
+      .search-portal {
+        background-color: #f8f9fa;
+        border: 1px solid #a2a9b1;
+        padding: 20px 24px;
+        margin-bottom: 24px;
+      }
+
+      .search-portal h2 {
+        font-family: "Linux Libertine", "Georgia", "Times", serif;
+        margin-top: 0;
+        font-weight: normal;
+        font-size: 1.6em;
+        border-bottom: 1px solid #a2a9b1;
+        padding-bottom: 5px;
+        margin-bottom: 16px;
+      }
+
+      .search-description {
+        font-size: 0.95em;
+        color: #202122;
+        margin-bottom: 20px;
+      }
+
+      .controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 16px;
+      }
+
+      .control-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .control-group label {
+        font-weight: bold;
+        font-size: 0.9em;
+      }
+
+      /* Wikipedia UI Form Elements */
+      .mw-ui-input {
+        box-sizing: border-box;
+        border: 1px solid #a2a9b1;
+        border-radius: 2px;
+        padding: 6px 8px;
+        font-family: inherit;
+        font-size: 14px;
+        min-width: 80px;
+        transition:
+          border-color 250ms,
+          box-shadow 250ms;
+      }
+
+      .mw-ui-input:focus {
+        outline: none;
+        border-color: #36c;
+        box-shadow: inset 0 0 0 1px #36c;
+      }
+
+      .mw-ui-button {
+        background-color: #f8f9fa;
+        color: #202122;
+        border: 1px solid #a2a9b1;
+        border-radius: 2px;
+        padding: 6px 14px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: bold;
+        cursor: pointer;
+        min-height: 32px;
+        transition:
+          background-color 100ms,
+          border-color 100ms;
+      }
+      .mw-ui-button:hover:not(:disabled) {
+        background-color: #ffffff;
+      }
+      .mw-ui-button:active:not(:disabled) {
+        background-color: #d9d9d9;
+        border-color: #72777d;
+      }
+
+      .mw-ui-button.progressive {
+        background-color: #36c;
+        color: #fff;
+        border-color: #36c;
+      }
+      .mw-ui-button.progressive:hover:not(:disabled) {
+        background-color: #447ff5;
+        border-color: #447ff5;
+      }
+      .mw-ui-button:disabled {
+        background-color: #eaecf0;
+        color: #72777d;
+        border-color: #c8ccd1;
+        cursor: not-allowed;
+        font-weight: normal;
+      }
+
+      /* Loader */
+      .loader {
+        display: none;
+        align-items: center;
+        gap: 8px;
+        margin-top: 16px;
+        color: #54595d;
+        font-style: italic;
+      }
+      .w-spinner {
+        width: 16px;
+        height: 16px;
+        border: 3px solid #eaecf0;
+        border-top-color: #36c;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Results Area */
+      .results-area {
+        background-color: #ffffff;
+        border: 1px solid #a2a9b1;
+        padding: 32px 40px;
+        display: none;
+      }
+
+      .firstHeading {
+        font-family: "Linux Libertine", "Georgia", "Times", serif;
+        line-height: 1.3;
+        margin-bottom: 0.25em;
+        margin-top: 0;
+        padding: 0;
+        border-bottom: 1px solid #a2a9b1;
+        font-size: 2em;
+        font-weight: normal;
+      }
+
+      .siteSub {
+        font-size: 84%;
+        color: #54595d;
+        margin-bottom: 1.5em;
+      }
+
+      /* Infobox for context */
+      .infobox-event {
+        float: right;
+        clear: right;
+        margin: 0 0 1em 1.5em;
+        padding: 10px;
+        background-color: #f8f9fa;
+        border: 1px solid #a2a9b1;
+        width: 250px;
+        font-size: 0.9em;
+      }
+      .infobox-event th {
+        text-align: left;
+        padding-right: 10px;
+        color: #54595d;
+      }
+      .infobox-title {
+        background-color: #eaecf0;
+        text-align: center;
+        font-weight: bold;
+        padding: 6px;
+        margin: -10px -10px 10px -10px;
+        border-bottom: 1px solid #a2a9b1;
+      }
+
+      /* Content Text Formatting */
+      .mw-content-text {
+        font-size: 15px;
+      }
+
+      .mw-content-text p {
+        margin: 0.5em 0 1em 0;
+      }
+
+      .mw-content-text h2 {
+        font-family: "Linux Libertine", "Georgia", "Times", serif;
+        font-size: 1.5em;
+        border-bottom: 1px solid #a2a9b1;
+        font-weight: normal;
+        margin: 1.2em 0 0.25em 0;
+        padding-bottom: 3px;
+      }
+
+      .mw-content-text h3 {
+        font-weight: bold;
+        font-size: 1.2em;
+        margin: 1em 0 0.3em 0;
+      }
+
+      .abstract-context {
+        font-style: italic;
+        background: #fdfdfd;
+        padding: 10px 16px;
+        border-left: 4px solid #36c;
+        margin-bottom: 24px;
+        color: #202122;
+      }
+
+      /* Categories */
+      .mw-categories {
+        margin-top: 30px;
+        padding: 10px;
+        background-color: #f8f9fa;
+        border: 1px solid #a2a9b1;
+        font-size: 0.9em;
+        clear: both;
+      }
+      .mw-categories ul {
+        list-style: none;
+        margin: 5px 0 0 0;
+        padding: 0;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .mw-categories li {
+        display: inline-block;
+      }
+      .mw-categories li a {
+        color: #0645ad;
+      }
+      .mw-categories li a:hover {
+        text-decoration: underline;
+      }
+      .mw-categories li::after {
+        content: " | ";
+        color: #54595d;
+        margin-left: 8px;
+      }
+      .mw-categories li:last-child::after {
+        content: "";
+      }
+
+      .results-actions {
+        margin-top: 40px;
+        padding-top: 16px;
+        border-top: 1px solid #eaecf0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* Result Notices */
+      .system-notice {
+        padding: 16px;
+        background-color: #fef6e7;
+        border: 1px solid #fc3;
+        color: #202122;
+        margin-bottom: 16px;
+      }
+
+      /* Fade-in Animation */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease-out forwards;
+      }
+
+      @media print {
+        body {
+          background: #fff !important;
+        }
+        .mw-header,
+        .search-portal,
+        .results-actions,
+        .system-notice,
+        .sidebar {
+          display: none !important;
+        }
+        .results-area {
+          border: none;
+          padding: 0;
+          box-shadow: none;
+          display: block !important;
+        }
+        .infobox-event {
+          background-color: #eee !important;
+          -webkit-print-color-adjust: exact;
+        }
+        @page {
+          margin: 2cm;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .main-wrapper {
+          flex-direction: column-reverse;
+          gap: 16px;
+        }
+        .sidebar {
+          width: 100%;
+          border-top: 1px solid #eaecf0;
+          padding-top: 16px;
+          margin-top: 16px;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .controls-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .results-area {
+          padding: 20px;
+        }
+        .infobox-event {
+          float: none;
+          width: auto;
+          margin: 0 0 1em 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Wikipedia Tool Header -->
+    <header class="mw-header">
+      <a href="#" class="mw-header-logo" onclick="location.reload()">
+        <svg
+          class="globe"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          style="color: #202122"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="2" y1="12" x2="22" y2="12"></line>
+          <path
+            d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"
+          ></path>
+        </svg>
+        <div>
+          <div class="mw-header-title">History Machine</div>
+          <div class="mw-header-subtitle">Wikipedia Archive Search portal</div>
+        </div>
+      </a>
+      <div class="mw-header-links">
+        <a href="https://en.wikipedia.org" target="_blank"
+          >Wikipedia.org &#8599;</a
+        >
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-wrapper">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="portal">
+          <h3 id="recent-views-heading">Recent Views</h3>
+          <ul id="recent-views-list">
+            <li class="empty-state">No recent articles.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="content-wrapper">
+        <!-- Search Portal Area -->
+        <div class="search-portal">
+          <h2>Search Archives</h2>
+          <div class="search-description">
+            Access raw article data from significant historical events. Enter a
+            specific date, or optionally restrict by year, to retrieve records
+            from the Wikipedia database.
+          </div>
+
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="input-month">Month (1-12)</label>
+              <input
+                type="number"
+                id="input-month"
+                class="mw-ui-input"
+                min="1"
+                max="12"
+                value="1"
+                placeholder="MM"
+              />
+            </div>
+
+            <div class="control-group">
+              <label for="input-day">Day (1-31)</label>
+              <input
+                type="number"
+                id="input-day"
+                class="mw-ui-input"
+                min="1"
+                max="31"
+                value="1"
+                placeholder="DD"
+              />
+            </div>
+
+            <div class="control-group">
+              <label for="input-year">Year (Optional)</label>
+              <input
+                type="number"
+                id="input-year"
+                class="mw-ui-input"
+                placeholder="YYYY"
+                max="2026"
+                min="-9999"
+                style="min-width: 100px"
+              />
+            </div>
+
+            <div
+              class="control-group"
+              style="flex-direction: row; gap: 8px; margin-top: auto"
+            >
+              <button id="btn-search" class="mw-ui-button progressive">
+                Search Database
+              </button>
+              <button id="btn-random-date" class="mw-ui-button">
+                I'm Feeling Lucky
+              </button>
+            </div>
+          </div>
+
+          <hr
+            style="border: 0; border-top: 1px solid #eaecf0; margin: 20px 0"
+          />
+
+          <div class="controls-row">
+            <div class="control-group" style="flex: 1">
+              <label for="input-search">Keyword Search</label>
+              <input
+                type="text"
+                id="input-search"
+                class="mw-ui-input"
+                placeholder="Search historical events or topics..."
+              />
+            </div>
+            <div
+              class="control-group"
+              style="flex-direction: row; gap: 8px; margin-top: auto"
+            >
+              <button id="btn-keyword-search" class="mw-ui-button progressive">
+                Search by Keyword
+              </button>
+            </div>
+          </div>
+
+          <div id="loading" class="loader">
+            <div class="w-spinner"></div>
+            Retrieving archived data...
+          </div>
+        </div>
+
+        <!-- Alert / Notices -->
+        <div id="sys-notice" class="system-notice" style="display: none"></div>
+
+        <!-- Article Results Area -->
+        <div id="results-area" class="results-area">
+          <!-- Article Heading -->
+          <h1 id="firstHeading" class="firstHeading"></h1>
+          <div id="siteSub" class="siteSub">
+            From Wikipedia, the free encyclopedia
+          </div>
+
+          <!-- Text Highlighting Tool -->
+          <div
+            id="highlight-tool"
+            style="
+              margin-top: 10px;
+              margin-bottom: 20px;
+              padding: 10px;
+              background: #f8f9fa;
+              border: 1px solid #a2a9b1;
+              border-left: 4px solid #eaecf0;
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              font-size: 0.9em;
+            "
+          >
+            <label for="input-highlight" style="font-weight: bold"
+              >Highlight on page:</label
+            >
+            <input
+              type="text"
+              id="input-highlight"
+              class="mw-ui-input"
+              placeholder="Type to highlight text..."
+              style="max-width: 250px"
+            />
+          </div>
+
+          <!-- Article Text Container -->
+          <div id="mw-content-text" class="mw-content-text">
+            <!-- Infobox injected dynamically -->
+            <!-- Abstract context injected dynamically -->
+            <!-- Main text injected dynamically -->
+          </div>
+
+          <!-- Print/Next options inside document footprint -->
+          <div class="results-actions">
+            <div>
+              <button
+                id="btn-print"
+                onclick="window.print()"
+                class="mw-ui-button"
+              >
+                Print Document
+              </button>
+              <button
+                id="btn-copy"
+                class="mw-ui-button"
+                style="margin-left: 8px"
+              >
+                Copy to Clipboard
+              </button>
+              <a
+                id="ext-link"
+                href="#"
+                target="_blank"
+                style="margin-left: 16px; font-weight: bold"
+                >View Original Article &#8599;</a
+              >
+            </div>
+            <button
+              id="btn-next-article"
+              class="mw-ui-button progressive"
+              disabled
+            >
+              Load next event from this date &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      // State
+      var currentEvents = [];
+      var currentArticleData = null;
+      var recentViews = [];
+
+      // DOM Elements
+      var uiMonth = document.getElementById("input-month");
+      var uiDay = document.getElementById("input-day");
+      var uiYear = document.getElementById("input-year");
+
+      var btnSearch = document.getElementById("btn-search");
+      var btnRandomDate = document.getElementById("btn-random-date");
+      var btnKeywordSearch = document.getElementById("btn-keyword-search");
+      var inputSearch = document.getElementById("input-search");
+      var btnNextArticle = document.getElementById("btn-next-article");
+      var btnCopy = document.getElementById("btn-copy");
+      var inputHighlight = document.getElementById("input-highlight");
+
+      var loadingDiv = document.getElementById("loading");
+      var resultsArea = document.getElementById("results-area");
+      var contentArea = document.getElementById("mw-content-text");
+      var headingElement = document.getElementById("firstHeading");
+      var sysNotice = document.getElementById("sys-notice");
+      var extLink = document.getElementById("ext-link");
+
+      // Utils
+      function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function escapeHTML(str) {
+        if (!str) return "";
+        return str.replace(/[&<>'"]/g, function (tag) {
+          var chars = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            "'": "&#39;",
+            '"': "&quot;",
+          };
+          return chars[tag] || tag;
+        });
+      }
+
+      function showNotice(msg, isError) {
+        sysNotice.style.display = "block";
+        sysNotice.style.borderColor = isError ? "#d33" : "#fc3";
+        sysNotice.style.backgroundColor = isError ? "#fee7e6" : "#fef6e7";
+        sysNotice.innerHTML =
+          "<b>" +
+          (isError ? "Error: " : "Notice: ") +
+          "</b> " +
+          escapeHTML(msg);
+        resultsArea.style.display = "none";
+        if (isError) console.error(msg);
+      }
+
+      function hideNotice() {
+        sysNotice.style.display = "none";
+      }
+
+      // Wiki text formatter
+      function formatText(text, hlTerm) {
+        if (!text) return "";
+        var out = escapeHTML(text);
+
+        out = out.replace(/^===\s*(.*?)\s*===$/gm, "<h3>$1</h3>");
+        out = out.replace(/^==\s*(.*?)\s*==$/gm, "<h2>$1</h2>");
+
+        if (hlTerm && hlTerm.length > 0) {
+          var escapedTerm = escapeHTML(hlTerm).replace(
+            /[\-\[\]\/\{\}\(\)\*\+\?\.\\\^\$\|]/g,
+            "\\$&",
+          );
+          var regex = new RegExp("(?![^<]*>)(" + escapedTerm + ")", "gi");
+          out = out.replace(
+            regex,
+            '<mark style="background-color: yellow; color: black;">$1</mark>',
+          );
+        }
+
+        var paragraphs = out.split(/\n\n+/);
+        out = paragraphs
+          .map(function (p) {
+            if (p.indexOf("<h") === 0) return p;
+            return "<p>" + p.replace(/\n/g, "<br>") + "</p>";
+          })
+          .join("");
+
+        return out;
+      }
+
+      // Initialize inputs
+      var today = new Date();
+      uiMonth.value = today.getMonth() + 1;
+      uiDay.value = today.getDate();
+
+      function startLoading() {
+        loadingDiv.style.display = "flex";
+        hideNotice();
+        btnNextArticle.disabled = true;
+        btnSearch.disabled = true;
+        btnRandomDate.disabled = true;
+        if (btnKeywordSearch) btnKeywordSearch.disabled = true;
+      }
+
+      function stopLoading() {
+        loadingDiv.style.display = "none";
+        btnSearch.disabled = false;
+        btnRandomDate.disabled = false;
+        if (btnKeywordSearch) btnKeywordSearch.disabled = false;
+      }
+
+      // Interactivity
+      function triggerRandom() {
+        if (Math.random() < 0.3) {
+          fetchCursedEvent();
+        } else {
+          triggerRandomDate();
+        }
+      }
+
+      function triggerRandomDate() {
+        var m = getRandomInt(1, 12);
+        uiMonth.value = m;
+        var daysInMonth = new Date(2000, m, 0).getDate();
+        uiDay.value = getRandomInt(1, daysInMonth);
+        uiYear.value = "";
+        fetchEvents();
+      }
+
+      async function fetchCursedEvent() {
+        uiMonth.value = "";
+        uiDay.value = "";
+        uiYear.value = "";
+
+        var cursedQueries = [
+          "obscure disasters",
+          "extinct species",
+          "ancient kings",
+          "forgotten villages",
+          "weird accidents",
+          "unusual deaths",
+          "cryptid anomalies",
+          "unsolved mysteries",
+          "lost artifacts"
+        ];
+        var query = cursedQueries[getRandomInt(0, cursedQueries.length - 1)];
+        if (inputSearch) inputSearch.value = query;
+
+        startLoading();
+        currentEvents = [];
+
+        try {
+          var url = "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(query) + "&srlimit=50&utf8=&format=json&origin=*";
+          var res = await fetch(url);
+          if (!res.ok) throw new Error("API Exception (" + res.status + ")");
+          var data = await res.json();
+          var searchResults = data.query.search || [];
+
+          if (searchResults.length > 0) {
+            currentEvents = searchResults.map(function (item) {
+              return {
+                pages: [{ title: item.title }],
+                year: "?",
+                text: "Cursed Data Fragment: " + item.snippet.replace(/<\/?[^>]+(>|$)/g, "")
+              };
+            });
+            sysNotice.style.display = "block";
+            sysNotice.style.borderColor = "#6a0dad";
+            sysNotice.style.backgroundColor = "#f3e5f5";
+            sysNotice.innerHTML = "<b>Cursed Archive:</b> The machine hallucinated records about <i>" + escapeHTML(query) + "</i>...";
+            await displayRandomArticle();
+          } else {
+            triggerRandomDate();
+          }
+        } catch (err) {
+          triggerRandomDate();
+        }
+      }
+
+      btnRandomDate.addEventListener("click", triggerRandom);
+
+      btnSearch.addEventListener("click", function () {
+        fetchEvents();
+      });
+
+      if (btnKeywordSearch) {
+        btnKeywordSearch.addEventListener("click", function () {
+          fetchKeywordSearch();
+        });
+      }
+
+      if (btnCopy) {
+        btnCopy.addEventListener("click", function () {
+          if (!currentArticleData) return;
+          var cleanText = currentArticleData.title.replace(/_/g, " ") + "\n";
+          cleanText += "=========================================\n";
+          cleanText +=
+            "Event Year: " + (currentArticleData.year || "Unknown") + "\n\n";
+          if (currentArticleData.abstractContext) {
+            cleanText +=
+              "Historical Note: " + currentArticleData.abstractContext + "\n\n";
+          }
+          cleanText += currentArticleData.text + "\n\n";
+          cleanText += "Source: " + currentArticleData.wikiUrl;
+
+          navigator.clipboard
+            .writeText(cleanText)
+            .then(function () {
+              var originalText = btnCopy.innerText;
+              btnCopy.innerText = "✓ Copied!";
+              setTimeout(function () {
+                btnCopy.innerText = originalText;
+              }, 2000);
+            })
+            .catch(function (err) {
+              alert("Clipboard copy failed: " + err);
+            });
+        });
+      }
+
+      if (inputHighlight) {
+        inputHighlight.addEventListener("input", function () {
+          if (!currentArticleData) return;
+          renderArticle(
+            currentArticleData.year,
+            currentArticleData.title,
+            currentArticleData.text,
+            currentArticleData.pageid,
+            currentArticleData.abstractContext,
+            currentArticleData.categories,
+            currentArticleData.imageUrl,
+            true, // skipHistory (also used to skip fetch/animations on re-render)
+          );
+        });
+      }
+
+      btnNextArticle.addEventListener("click", function () {
+        if (currentEvents.length > 0) {
+          displayRandomArticle();
+        }
+      });
+
+      // API Handling
+      async function fetchEvents() {
+        var mNum = parseInt(uiMonth.value, 10);
+        var m = String(uiMonth.value).padStart(2, "0");
+        var d = String(uiDay.value).padStart(2, "0");
+        var y = uiYear.value.trim();
+
+        if (y !== "") {
+          var yearNum = parseInt(y, 10);
+          if (isNaN(yearNum) || yearNum > 2026) {
+            showNotice("Please enter a valid year (up to 2026).", true);
+            return;
+          }
+        }
+
+        if (
+          isNaN(m) ||
+          isNaN(d) ||
+          mNum < 1 ||
+          mNum > 12 ||
+          parseInt(d) < 1 ||
+          parseInt(d) > 31
+        ) {
+          showNotice("Please enter a valid numeric month and day.", true);
+          return;
+        }
+
+        startLoading();
+        currentEvents = [];
+
+        try {
+          var url =
+            "https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/" +
+            m +
+            "/" +
+            d;
+          var res = await fetch(url);
+          if (!res.ok) throw new Error("API Exception (" + res.status + ")");
+          var data = await res.json();
+
+          var evts = [].concat(
+            data.events || [],
+            data.births || [],
+            data.deaths || [],
+          );
+
+          // Apply year constraint
+          if (y !== "" && !isNaN(y)) {
+            evts = evts.filter(function (e) {
+              return String(e.year) === y;
+            });
+          }
+
+          if (evts.length > 0) {
+            currentEvents = evts;
+            await displayRandomArticle();
+          } else if (y !== "") {
+            // If a specific year produced no events, fallback to a standard Keyword search for that date
+            var monthNames = [
+              "January",
+              "February",
+              "March",
+              "April",
+              "May",
+              "June",
+              "July",
+              "August",
+              "September",
+              "October",
+              "November",
+              "December",
+            ];
+            var dateQuery = monthNames[mNum - 1] + " " + parseInt(d) + ", " + y;
+            inputSearch.value = dateQuery;
+            fetchKeywordSearch(true); // pass true to indicate it's an automatic fallback
+          } else {
+            stopLoading();
+            showNotice(
+              "No matching events found in the database for this date criteria.",
+              false,
+            );
+          }
+        } catch (err) {
+          stopLoading();
+          showNotice(
+            "Failed to retrieve data from Wikipedia endpoints: " + err.message,
+            true,
+          );
+        }
+      }
+
+      async function fetchKeywordSearch(isFallback) {
+        var query = inputSearch.value.trim();
+        if (!query) {
+          showNotice("Please enter a keyword to search.", true);
+          return;
+        }
+
+        startLoading();
+        currentEvents = [];
+
+        try {
+          var url =
+            "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
+            encodeURIComponent('"' + query + '"') +
+            "&utf8=&format=json&origin=*";
+          var res = await fetch(url);
+          if (!res.ok) throw new Error("API Exception (" + res.status + ")");
+          var data = await res.json();
+
+          var searchResults = data.query.search || [];
+
+          // If strict quote search yielded no results during fallback, try again without quotes
+          if (searchResults.length === 0 && isFallback === true) {
+            url =
+              "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
+              encodeURIComponent(query) +
+              "&utf8=&format=json&origin=*";
+            res = await fetch(url);
+            data = await res.json();
+            searchResults = data.query.search || [];
+          }
+
+          if (searchResults.length > 0) {
+            // Format as "events" for compatibility with displayRandomArticle
+            currentEvents = searchResults.map(function (item) {
+              return {
+                pages: [{ title: item.title }],
+                year: isFallback
+                  ? parseInt(uiYear.value.trim() || "0", 10) || "N/A"
+                  : "N/A",
+                text:
+                  "Search Result: " +
+                  item.snippet.replace(/<\/?[^>]+(>|$)/g, ""), // Strip HTML tags
+              };
+            });
+            if (isFallback) {
+              sysNotice.style.display = "block";
+              sysNotice.style.borderColor = "#1a73e8";
+              sysNotice.style.backgroundColor = "#e8f0fe";
+              sysNotice.innerHTML =
+                '<b>Notice:</b> Found broader historical results for exactly "' +
+                escapeHTML(query) +
+                '" via general search.';
+            }
+            await displayRandomArticle();
+          } else {
+            stopLoading();
+            showNotice(
+              "No matching events found for this specific query.",
+              false,
+            );
+          }
+        } catch (err) {
+          stopLoading();
+          showNotice(
+            "Failed to retrieve data from Wikipedia endpoints: " + err.message,
+            true,
+          );
+        }
+      }
+
+      async function displayRandomArticle() {
+        startLoading();
+
+        try {
+          var textFound = false;
+          var attempts = 0;
+
+          while (!textFound && attempts < 10 && currentEvents.length > 0) {
+            attempts++;
+            var eventIndex = getRandomInt(0, currentEvents.length - 1);
+            var evt = currentEvents[eventIndex];
+
+            var title = "";
+            if (evt.pages && evt.pages.length > 0) {
+              title = evt.pages[0].title;
+            } else {
+              currentEvents.splice(eventIndex, 1);
+              continue;
+            }
+
+            var articleUrl =
+              "https://en.wikipedia.org/w/api.php?action=query&prop=extracts|categories|pageimages&pithumbsize=400&cllimit=max&clshow=!hidden&explaintext=true&titles=" +
+              encodeURIComponent(title) +
+              "&format=json&origin=*";
+            var res = await fetch(articleUrl);
+            if (!res.ok) {
+              currentEvents.splice(eventIndex, 1);
+              continue;
+            }
+
+            var data = await res.json();
+            var pages = data.query.pages;
+            var pageId = Object.keys(pages)[0];
+
+            if (pageId !== "-1" && pages[pageId].extract) {
+              var extract = pages[pageId].extract;
+              var categories = pages[pageId].categories || [];
+              var imageUrl = null;
+              if (pages[pageId].thumbnail && pages[pageId].thumbnail.source) {
+                imageUrl = pages[pageId].thumbnail.source;
+              }
+              if (extract.trim().length > 50) {
+                textFound = true;
+                renderArticle(
+                  evt.year,
+                  title,
+                  extract,
+                  pages[pageId].pageid,
+                  evt.text,
+                  categories,
+                  imageUrl,
+                );
+              } else {
+                currentEvents.splice(eventIndex, 1);
+              }
+            } else {
+              currentEvents.splice(eventIndex, 1);
+            }
+          }
+
+          if (!textFound) {
+            showNotice(
+              "No more viable articles left for this date query.",
+              false,
+            );
+            btnNextArticle.disabled = true;
+          }
+        } catch (err) {
+          showNotice("Error fetching article body: " + err.message, true);
+        } finally {
+          stopLoading();
+        }
+      }
+
+      // DOM Rendering
+      function renderArticle(
+        year,
+        title,
+        text,
+        pageid,
+        abstractContext,
+        categories,
+        imageUrl,
+        skipHistory,
+      ) {
+        var prettyTitle = title.replace(/_/g, " ");
+
+        var wikiUrl = "https://en.wikipedia.org/?curid=" + pageid;
+
+        currentArticleData = {
+          year,
+          title: prettyTitle,
+          text,
+          pageid,
+          abstractContext,
+          wikiUrl,
+          categories,
+          imageUrl,
+        };
+
+        if (!skipHistory) {
+          if (recentViews.length === 0 || recentViews[0].pageid !== pageid) {
+            recentViews.unshift(currentArticleData);
+            if (recentViews.length > 5) recentViews.pop();
+            updateRecentViewsUI();
+          }
+        }
+
+        headingElement.innerText = prettyTitle;
+
+        // Build Wikipedia styled Infobox
+        extLink.href = wikiUrl;
+
+        var imageHtml = "";
+        if (imageUrl) {
+          imageHtml =
+            '<div style="text-align:center; margin-bottom: 15px;"><img src="' +
+            escapeHTML(imageUrl) +
+            '" alt="' +
+            escapeHTML(prettyTitle) +
+            '" style="max-width: 100%; height: auto; border: 1px solid #c8ccd1;"></div>';
+        }
+
+        var infoBox =
+          '<div class="infobox-event">' +
+          '<div class="infobox-title">Archival Metadata</div>' +
+          imageHtml +
+          '<table style="width:100%;">' +
+          "<tr><th>Subject:</th><td>" +
+          escapeHTML(prettyTitle) +
+          "</td></tr>" +
+          "<tr><th>Event Year:</th><td>" +
+          (year || "Unknown") +
+          "</td></tr>" +
+          "<tr><th>Page ID:</th><td>" +
+          pageid +
+          "</td></tr>" +
+          "</table>" +
+          "</div>";
+
+        // Inject Historical Context
+        var abstractHtml = "";
+        if (abstractContext) {
+          abstractHtml =
+            '<div class="abstract-context"><b>Historical Note:</b> ' +
+            escapeHTML(abstractContext) +
+            "</div>";
+        }
+
+        var hlTerm = inputHighlight ? inputHighlight.value.trim() : "";
+        var formattedText = formatText(text, hlTerm);
+
+        var categoriesHtml = "";
+        if (categories && categories.length > 0) {
+          categoriesHtml = '<div class="mw-categories"><b>Categories:</b> <ul>';
+          for (var i = 0; i < categories.length; i++) {
+            var catTitle = categories[i].title.replace(/^Category:/, "");
+            categoriesHtml +=
+              '<li><a href="https://en.wikipedia.org/wiki/' +
+              encodeURIComponent(categories[i].title) +
+              '" target="_blank">' +
+              escapeHTML(catTitle) +
+              "</a></li>";
+          }
+          categoriesHtml += "</ul></div>";
+        }
+
+        var oldSeeAlso = document.getElementById("see-also-container");
+        var seeAlsoHtml =
+          skipHistory && oldSeeAlso
+            ? oldSeeAlso.outerHTML
+            : '<div id="see-also-container" class="mw-categories" style="margin-top: 10px;"><b>See also:</b> <span style="font-style:italic; color: #54595d;">Loading...</span></div>';
+
+        contentArea.innerHTML =
+          infoBox + abstractHtml + formattedText + categoriesHtml + seeAlsoHtml;
+
+        if (!skipHistory) {
+          fetchRelatedArticles(title);
+
+          // Reveal interface
+          resultsArea.classList.remove("fade-in");
+          void resultsArea.offsetWidth; // trigger reflow
+          resultsArea.classList.add("fade-in");
+          resultsArea.style.display = "block";
+          if (currentEvents.length > 0) {
+            btnNextArticle.disabled = false;
+          }
+
+          // scroll to results cleanly
+          setTimeout(function () {
+            resultsArea.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 100);
+        }
+      }
+
+      function updateRecentViewsUI() {
+        var list = document.getElementById("recent-views-list");
+        if (!list) return;
+        list.innerHTML = "";
+
+        if (recentViews.length === 0) {
+          list.innerHTML = '<li class="empty-state">No recent articles.</li>';
+          return;
+        }
+
+        recentViews.forEach(function (view) {
+          var li = document.createElement("li");
+          var a = document.createElement("a");
+          a.textContent = view.title;
+          a.title = "Event Year: " + view.year;
+          a.onclick = function (e) {
+            e.preventDefault();
+            renderArticle(
+              view.year,
+              view.title,
+              view.text,
+              view.pageid,
+              view.abstractContext,
+              view.categories,
+              view.imageUrl,
+              true,
+            );
+          };
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+      }
+
+      async function fetchRelatedArticles(title) {
+        var container = document.getElementById("see-also-container");
+        if (!container) return;
+
+        try {
+          var restUrl =
+            "https://en.wikipedia.org/api/rest_v1/page/related/" +
+            encodeURIComponent(title.replace(/ /g, "_"));
+          var res = await fetch(restUrl);
+          if (!res.ok) throw new Error("API Exception");
+          var data = await res.json();
+
+          var pages = data.pages || [];
+          var related = pages
+            .filter(function (p) {
+              return p.title.replace(/_/g, " ") !== title.replace(/_/g, " ");
+            })
+            .slice(0, 3);
+
+          if (related.length > 0) {
+            var html = "<b>See also:</b> <ul>";
+            for (var i = 0; i < related.length; i++) {
+              var rTitle = related[i].title.replace(/_/g, " ");
+              html +=
+                '<li><a href="https://en.wikipedia.org/wiki/' +
+                encodeURIComponent(related[i].title) +
+                '" target="_blank">' +
+                escapeHTML(rTitle) +
+                "</a></li>";
+            }
+            html += "</ul>";
+            container.innerHTML = html;
+          } else {
+            container.style.display = "none";
+          }
+        } catch (err) {
+          container.style.display = "none";
+        }
+      }
+    </script>
+  </body>
+</html>
