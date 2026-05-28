@@ -688,6 +688,13 @@
               >
                 Copy to Clipboard
               </button>
+              <button
+                id="btn-download"
+                class="mw-ui-button"
+                style="margin-left: 8px"
+              >
+                Download .txt
+              </button>
               <a
                 id="ext-link"
                 href="#"
@@ -725,6 +732,7 @@
       var inputSearch = document.getElementById("input-search");
       var btnNextArticle = document.getElementById("btn-next-article");
       var btnCopy = document.getElementById("btn-copy");
+      var btnDownload = document.getElementById("btn-download");
       var inputHighlight = document.getElementById("input-highlight");
 
       var loadingDiv = document.getElementById("loading");
@@ -854,7 +862,7 @@
           "unusual deaths",
           "cryptid anomalies",
           "unsolved mysteries",
-          "lost artifacts"
+          "lost artifacts",
         ];
         var query = cursedQueries[getRandomInt(0, cursedQueries.length - 1)];
         if (inputSearch) inputSearch.value = query;
@@ -863,7 +871,10 @@
         currentEvents = [];
 
         try {
-          var url = "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(query) + "&srlimit=50&utf8=&format=json&origin=*";
+          var url =
+            "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=" +
+            encodeURIComponent(query) +
+            "&srlimit=50&utf8=&format=json&origin=*";
           var res = await fetch(url);
           if (!res.ok) throw new Error("API Exception (" + res.status + ")");
           var data = await res.json();
@@ -874,13 +885,18 @@
               return {
                 pages: [{ title: item.title }],
                 year: "?",
-                text: "Cursed Data Fragment: " + item.snippet.replace(/<\/?[^>]+(>|$)/g, "")
+                text:
+                  "Cursed Data Fragment: " +
+                  item.snippet.replace(/<\/?[^>]+(>|$)/g, ""),
               };
             });
             sysNotice.style.display = "block";
             sysNotice.style.borderColor = "#6a0dad";
             sysNotice.style.backgroundColor = "#f3e5f5";
-            sysNotice.innerHTML = "<b>Cursed Archive:</b> The machine hallucinated records about <i>" + escapeHTML(query) + "</i>...";
+            sysNotice.innerHTML =
+              "<b>Cursed Archive:</b> The machine hallucinated records about <i>" +
+              escapeHTML(query) +
+              "</i>...";
             await displayRandomArticle();
           } else {
             triggerRandomDate();
@@ -928,6 +944,35 @@
             .catch(function (err) {
               alert("Clipboard copy failed: " + err);
             });
+        });
+      }
+
+      if (btnDownload) {
+        btnDownload.addEventListener("click", function () {
+          if (!currentArticleData) return;
+          var cleanText = currentArticleData.title.replace(/_/g, " ") + "\n";
+          cleanText += "=========================================\n";
+          cleanText +=
+            "Event Year: " + (currentArticleData.year || "Unknown") + "\n\n";
+          if (currentArticleData.abstractContext) {
+            cleanText +=
+              "Historical Note: " + currentArticleData.abstractContext + "\n\n";
+          }
+          cleanText += currentArticleData.text + "\n\n";
+          cleanText += "Source: " + currentArticleData.wikiUrl;
+
+          var blob = new Blob([cleanText], { type: "text/plain" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.style.display = "none";
+          a.href = url;
+          a.download = currentArticleData.title.replace(/ /g, "_") + ".txt";
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(function () {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+          }, 100);
         });
       }
 
